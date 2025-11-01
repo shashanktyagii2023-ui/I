@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shasha ✦ Shady — Thank You</title>
+<meta name="description" content="A cinematic, modern thank-you page from Shady to Shasha — neon, glam, hugs, and chaos." />
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Pacifico&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<!-- GSAP + ScrollTrigger -->
+<script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+<!-- Three.js for particle background -->
+<script src="https://unpkg.com/three@0.154.0/build/three.min.js"></script>
+
+<style>
+  :root{
+    --bg1:#04020a; --bg2:#12021a;
+    --neon1:#7f5cff; --neon2:#ff4fa0; --accent:#ffd166;
+    --glass: rgba(255,255,255,0.03);
+    --muted:#cfc9d8;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Inter,Segoe UI,Roboto;color:#fff;background:linear-gradient(180deg,var(--bg1),var(--bg2));-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #three-wrap{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .effects{position:fixed;inset:0;pointer-events:none;z-index:25}
+  .app{position:relative;z-index:2;max-width:1100px;margin:18px auto;padding:18px}
+  header{display:flex;gap:14px;align-items:center}
+  .logo{width:86px;height:86px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--neon2));display:grid;place-items:center;color:#120212;font-weight:900;font-size:40px;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+  h1{font-family:'Pacifico',cursive;color:var(--neon1);font-size:30px;margin:0;text-shadow:0 6px 24px rgba(127,92,255,0.12)}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px}
+  main{margin-top:18px;display:grid;gap:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:16px;padding:18px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 24px 80px rgba(0,0,0,0.6);backdrop-filter: blur(6px)}
+  .hero{min-height:220px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden}
+  .hero .title{font-family:'Playfair Display',serif;font-size:28px;color:var(--neon2);margin:0}
+  .hero .lead{color:#f2e9ff;opacity:.95;max-width:780px;margin-top:10px;line-height:1.6}
+  .type{font-weight:700;color:var(--accent);font-size:18px;letter-spacing:.2px}
+  .section{padding:20px;border-radius:14px}
+  .scene-title{font-size:20px;font-weight:800;color:var(--neon1);margin-bottom:8px}
+  .lead-muted{color:var(--muted);line-height:1.6}
+  .chat{display:flex;flex-direction:column;gap:10px;max-width:820px;margin:14px auto}
+  .bubble{padding:10px 14px;border-radius:14px;max-width:78%;font-size:15px}
+  .me{align-self:flex-end;background:linear-gradient(90deg, rgba(126,227,189,0.06), rgba(255,107,129,0.04));color:#fff}
+  .you{align-self:flex-start;background:rgba(255,255,255,0.03)}
+  .journal{font-family:'Inter',sans-serif;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:14px;border-radius:12px;border:1px dashed rgba(255,255,255,0.03);max-width:760px;margin:12px auto}
+  .big-btn{padding:12px 18px;border-radius:12px;background:linear-gradient(90deg,var(--neon1),var(--neon2));border:none;color:#060312;font-weight:800;cursor:pointer;box-shadow:0 12px 34px rgba(127,92,255,0.14)}
+  .muted{color:var(--muted)}
+  .choices{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .choice{padding:12px 18px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);cursor:pointer;font-weight:900}
+  .choice.dodge{position:relative;touch-action:none;min-width:90px;text-align:center}
+  .final-msg{font-weight:900;margin-top:12px;color:var(--accent);opacity:0}
+  .footer{opacity:.9;text-align:center;margin-top:10px;color:var(--muted);font-size:13px}
+  /* modern micro interactions */
+  .glow-text{background:linear-gradient(90deg,var(--neon1),var(--neon2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 12px 40px rgba(255,80,160,0.06)}
+  /* small badges */
+  friend-badge{display:block;margin:12px auto}
+  /* responsive tweaks */
+  @media(max-width:720px){
+    .logo{width:64px;height:64px;font-size:28px}
+    h1{font-size:22px}
+    .hero .title{font-size:22px}
+  }
+  /* nice cursor on desktop */
+  body:not(.touch) .choice{cursor:pointer}
+  /* subtle entrance */
+  .reveal{opacity:0;transform:translateY(12px);transition:all 700ms cubic-bezier(.2,.9,.3,1)}
+  .reveal.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- Three.js background -->
+<div id="three-wrap"><canvas id="three-canvas"></canvas></div>
+
+<!-- effects layer -->
+<div class="effects" id="effects"></div>
+
+<div class="app" role="main">
+  <header>
+    <div class="logo">S</div>
+    <div>
+      <h1>Shasha & Shady</h1>
+      <div class="sub muted">May 28 • Ghaziabad ⇄ Siliguri • Singing, Volleyball & Support</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO: SVG + Typewriter -->
+    <section class="card hero reveal" id="hero">
+      <div style="max-width:920px">
+        <svg width="100%" viewBox="0 0 900 80" preserveAspectRatio="xMidYMid meet">
+          <defs><linearGradient id="grad" x1="0" x2="1"><stop offset="0" stop-color="#7f5cff"/><stop offset="1" stop-color="#ff4fa0"/></linearGradient></defs>
+          <text id="heroText" x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Pacifico, serif" font-size="36" fill="url(#grad)">Shasha — thank you for everything</text>
+        </svg>
+        <p class="lead muted" style="margin-top:10px">May 28 — jab JEE ka result ne mujhe tod diya, tu mic pe "Choo Loo" ga rahi thi. Us din se kuch change hua. Yeh page simple nahi, yeh ek chhota sa thank-you hai — from Shady.</p>
+        <div style="margin-top:14px"><button class="big-btn" id="startBtn">Play the short story</button></div>
+      </div>
+    </section>
+
+    <!-- MIC UP (typewriter + chat) -->
+    <section class="card reveal" id="mic">
+      <div class="section">
+        <div class="scene-title">Mic Up — when we met</div>
+        <div id="chatArea" class="chat" aria-live="polite"></div>
+        <div style="text-align:center;margin-top:10px"><button class="big-btn" id="nextToSnap">Next</button></div>
+      </div>
+    </section>
+
+    <!-- SNAP -->
+    <section class="card reveal" id="snap">
+      <div class="section">
+        <div class="scene-title">Snap & Insta (quick)</div>
+        <p class="lead-muted">Tu: "snap de" — main: made new accounts only for you. Memes, late-night songs, and dumb talks. Simple things that meant a lot.</p>
+        <div style="text-align:center;margin-top:10px">
+          <button class="choice" id="mockDM">Open mock DM</button>
+          <button class="choice" id="heartDrop">Drop a heart</button>
+        </div>
+        <div style="text-align:center;margin-top:12px"><button class="big-btn" id="toDistance">Next</button></div>
+      </div>
+    </section>
+
+    <!-- DISTANCE -->
+    <section class="card reveal" id="distance">
+      <div class="section">
+        <div class="scene-title">Long distance, full connection</div>
+        <p class="lead-muted">Ghaziabad ↔ Siliguri — distance hai par connection nahi. Calls, snaps, and midnight songs kept us close.</p>
+        <div style="text-align:center;margin-top:12px"><button class="big-btn" id="toVolley">Next</button></div>
+      </div>
+    </section>
+
+    <!-- VOLLEY -->
+    <section class="card reveal" id="volley">
+      <div class="section">
+        <div class="scene-title">Volleyball, songs & faith</div>
+        <p class="lead-muted">Tu volleyball pe passionate ho, tu Christian ho — aur tumhari life stories mujhe respect aur hope sikhati hain.</p>
+        <canvas id="volleyCanvas" style="width:100%;height:160px;border-radius:10px;margin-top:10px;background:linear-gradient(90deg, rgba(255,255,255,0.01), transparent)"></canvas>
+        <div style="text-align:center;margin-top:12px"><button class="big-btn" id="toAlone">Next</button></div>
+      </div>
+    </section>
+
+    <!-- ALONE -->
+    <section class="card reveal" id="alone">
+      <div class="section">
+        <div class="scene-title">When everyone turned</div>
+        <p class="lead-muted">Jab sab ne tumhe ignore kiya, main waha tha. Jab sab ne mujhe saman kiya, tum waha thi. Yeh hi dosti hai — non-judgement, always support.</p>
+        <div style="text-align:center;margin-top:12px"><button class="big-btn" id="toChaos">Next</button></div>
+      </div>
+    </section>
+
+    <!-- CHAOS -->
+    <section class="card reveal" id="chaos">
+      <div class="section">
+        <div class="scene-title">The Bakchodi (Roasts)</div>
+        <p class="lead-muted">Nicknames — gandu, mc, aalu, noobinipizzani... aur main bolta hoon shapripizzanni. Yeh roast hi comfort hai.</p>
+        <div style="text-align:center;margin-top:10px">
+          <button class="big-btn" id="popRoastsBtn">Pop the Roasts</button>
+          <button class="choice" id="smallRoastBtn">Small Burst</button>
+        </div>
+        <div style="text-align:center;margin-top:12px"><button class="big-btn" id="toMeaning">Next</button></div>
+      </div>
+    </section>
+
+    <!-- MEANING -->
+    <section class="card reveal" id="meaning">
+      <div class="section">
+        <div class="scene-title">What you mean to me</div>
+        <div class="journal">
+          <div style="font-weight:800">note — 6 months</div>
+          <p style="margin-top:8px">tu frank ho. tu sach bolti ho. jab main down hota hoon, tum waha hoti ho bina drama ke. tu meri anchor ho. thank you for being real.</p>
+          <div style="font-size:13px;opacity:.9;margin-top:6px">— shashank (shady)</div>
+        </div>
+        <div style="text-align:center;margin-top:12px"><button class="big-btn" id="toThank">Next</button></div>
+      </div>
+    </section>
+
+    <!-- THANK -->
+    <section class="card reveal" id="thankYou">
+      <div class="section center">
+        <div class="scene-title">Thank you</div>
+        <p class="lead-muted" style="max-width:720px">Shasha — tune gaana gaya, mera mood change kiya, aur mujhe wapas uthane ka reason diya. This is a small thing from Shady — love & bakchodi only.</p>
+        <div friend-badge name="Shasha" from="Shady"></div>
+        <div style="margin-top:12px"><button class="big-btn" id="toFinal">Final Question</button></div>
+      </div>
+    </section>
+
+    <!-- FINAL -->
+    <section class="card reveal center" id="final">
+      <div>
+        <div class="scene-title">Finale — ek seedha sawaal</div>
+        <p class="muted">Will you block Shady or leave him?</p>
+        <div class="choices" style="margin-top:12px">
+          <div class="choice dodger" id="yesBtn">Yes</div>
+          <div class="choice" id="noBtn">No</div>
+        </div>
+        <div class="final-msg" id="finalMsg"> </div>
+        <div style="margin-top:12px" class="muted">(Try clicking the yes button 😝)</div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footer muted">Made with chaotic love by Shady — copy & send to Shasha 💖</div>
+</div>
+
+<!-- Web Component friend-badge -->
+<script>
+  class FriendBadge extends HTMLElement {
+    constructor(){
+      super();
+      const sh = this.attachShadow({mode:'open'});
+      const name = this.getAttribute('name')||'Friend';
+      const from = this.getAttribute('from')||'You';
+      sh.innerHTML = `
+        <style>
+          .badge{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg, rgba(127,92,255,0.06), rgba(255,79,160,0.04));border:1px solid rgba(255,255,255,0.04);color:#fff}
+          .icon{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#ffd166,#ff6b81);display:grid;place-items:center;color:#120212;font-weight:900}
+          .meta{font-size:12px;color:#110}
+        </style>
+        <div class="badge"><div class="icon">👑</div><div><div style="font-weight:800">${name}</div><div class="meta">from ${from}</div></div></div>
+      `;
+    }
+  }
+  customElements.define('friend-badge', FriendBadge);
+</script>
+
+<!-- Main script: GSAP flows, canvas, three, interactivity -->
+<script>
+/* ------------------ 3D particle background with Three.js ------------------ */
+(function(){
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas: canvas, alpha:true});
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 2000);
+  camera.position.z = 600;
+
+  function resize(){
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // particle geometry
+  const ptCount = 1600;
+  const positions = new Float32Array(ptCount * 3);
+  for(let i=0;i<ptCount;i++){
+    positions[i*3+0] = (Math.random()-0.5) * 2400;
+    positions[i*3+1] = (Math.random()-0.5) * 1200;
+    positions[i*3+2] = (Math.random()-0.5) * 1200;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({size:2.8, color:0xFFD166, opacity:0.9, transparent:true});
+  const points = new THREE.Points(geometry, material);
+  scene.add(points);
+
+  let t=0;
+  function animate(){
+    t += 0.01;
+    points.rotation.y = t * 0.12;
+    points.rotation.x = Math.sin(t*0.2)*0.02;
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // subtle parallax on pointer
+  let px=0, py=0;
+  document.addEventListener('mousemove', (e)=>{
+    px = (e.clientX / innerWidth - 0.5) * 120;
+    py = (e.clientY / innerHeight - 0.5) * -120;
+    gsap.to(camera.position, {x: px, y: py, duration:1.2, ease:'power2.out'});
+  });
+
+})();
+
+/* ------------------ GSAP entrance + scrolltrigger ------------------ */
+gsap.registerPlugin(ScrollTrigger);
+gsap.utils.toArray('.reveal').forEach((el, i)=>{
+  gsap.fromTo(el, {opacity:0, y:24}, {opacity:1, y:0, duration:0.9, delay: i*0.08, ease:'power2.out', scrollTrigger:{trigger:el, start:'top 85%'}});
+});
+
+/* hero type button */
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  document.getElementById('mic').scrollIntoView({behavior:'smooth'});
+  // kickstart chat
+  setTimeout(()=> startChat(), 600);
+});
+
+/* ------------------ Chat / messages (data driven) ------------------ */
+const messages = [
+  {who:'you', text: 'tu: "gana sunega?"'},
+  {who:'me', text: 'shasha: "choo loo... sun le"'},
+  {who:'me', text: 'shady: "bas, tera fan ho gaya"'},
+  {who:'you', text: 'shasha: "tu band kar bc" (lol)'}
+];
+
+function startChat(){
+  const chat = document.getElementById('chatArea');
+  chat.innerHTML = '';
+  let idx=0;
+  function push(){
+    if(idx >= messages.length) return;
+    const m = messages[idx++];
+    const d = document.createElement('div');
+    d.className = 'bubble ' + (m.who === 'me' ? 'me' : 'you');
+    d.textContent = m.text;
+    chat.appendChild(d);
+    d.scrollIntoView({behavior:'smooth', block:'end'});
+    spawnEmote(idx%2? '💫':'😂');
+    setTimeout(push, 700);
+  }
+  push();
+}
+
+/* nav buttons */
+const navMap = {
+  nextToSnap: 'snap',
+  toDistance: 'distance',
+  toVolley: 'volley',
+  toAlone: 'alone',
+  toChaos: 'chaos',
+  toMeaning: 'meaning',
+  toThank: 'thankYou',
+  toFinal: 'final',
+  toMic: 'mic'
+};
+Object.keys(navMap).forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('click', ()=> document.getElementById(navMap[id]).scrollIntoView({behavior:'smooth'}));
+});
+
+/* ------------------ spawn emote helper ------------------ */
+function spawnEmote(emoji='😂'){
+  const e = document.createElement('div');
+  e.className = 'em';
+  e.innerText = emoji;
+  e.style.left = (10 + Math.random()*80) + '%';
+  e.style.top = (70 + Math.random()*20) + '%';
+  e.style.fontSize = (18 + Math.random()*36) + 'px';
+  document.getElementById('effects').appendChild(e);
+  const dur = 1600 + Math.random()*1600;
+  e.animate([{transform:'translateY(0) scale(1)', opacity:1},{transform:'translateY(-140vh) scale(0.8)', opacity:0}], {duration: dur, easing: 'cubic-bezier(.2,.9,.3,1)'}).onfinish = ()=> e.remove();
+}
+
+/* ------------------ roast spawn ------------------ */
+const roastPool = ['noobinipizzani','shapripizzanni','aalu','gandu','mc','noobinipizzani 🍕','shapripizzanni 🤪'];
+function spawnRoast(){
+  const r = document.createElement('div');
+  r.className = 'ro';
+  r.innerText = roastPool[Math.floor(Math.random()*roastPool.length)];
+  r.style.left = (5 + Math.random()*80) + '%';
+  r.style.top = (10 + Math.random()*60) + '%';
+  r.style.fontSize = (14 + Math.random()*44) + 'px';
+  r.style.color = Math.random()>0.5 ? '#ffd166' : '#ff4fa0';
+  document.getElementById('effects').appendChild(r);
+  const dur = 1200 + Math.random()*2200;
+  r.animate([{transform:'translateY(0) rotate(0deg)', opacity:1},{transform:'translateY(-80vh) rotate(720deg)', opacity:0}], {duration: dur, easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish = ()=> r.remove();
+}
+document.getElementById('popRoastsBtn').addEventListener('click', ()=> {
+  for(let i=0;i<36;i++){ setTimeout(spawnRoast, i*60); }
+  for(let i=0;i<14;i++){ setTimeout(()=> spawnEmote(['😂','🤣','😝'][Math.floor(Math.random()*3)]), i*80); }
+});
+document.getElementById('smallRoastBtn').addEventListener('click', ()=> {
+  for(let i=0;i<12;i++){ setTimeout(spawnRoast, i*40); }
+});
+
+/* mock DM + hearts */
+document.getElementById('mockDM').addEventListener('click', ()=>{
+  const box = document.createElement('div');
+  box.style.position = 'fixed'; box.style.right='14px'; box.style.bottom='14px';
+  box.style.background = 'linear-gradient(90deg,#0f0b12,#2a2130)'; box.style.padding='10px 14px'; box.style.borderRadius='12px'; box.style.boxShadow='0 12px 30px rgba(0,0,0,0.6)'; box.style.color='#fff';
+  box.innerText = 'shady: made new insta for you :)';
+  document.body.appendChild(box);
+  spawnEmote('💖');
+  setTimeout(()=> box.remove(), 2600);
+});
+document.getElementById('heartDrop').addEventListener('click', ()=> spawnEmote('💘'));
+
+/* ------------------ volley canvas physics ------------------ */
+(function(){
+  const c = document.getElementById('volleyCanvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  function resize(){ c.width = c.clientWidth; c.height = c.clientHeight; }
+  resize(); window.addEventListener('resize', resize);
+  let ball = {x: c.width*0.2, y: c.height*0.5, r:14, vx:5.2, vy:-6.2};
+  function frame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const g = ctx.createLinearGradient(0,0,c.width,0); g.addColorStop(0,'rgba(127,92,255,0.02)'); g.addColorStop(1,'rgba(255,79,160,0.02)');
+    ctx.fillStyle = g; ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(c.width/2-2,0,4,c.height);
+    ctx.beginPath(); ctx.fillStyle = '#ffd166'; ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+    ball.x += ball.vx; ball.y += ball.vy; ball.vy += 0.32;
+    if(ball.y + ball.r > c.height){ ball.y = c.height - ball.r; ball.vy *= -0.72; ball.vx *= 0.98; }
+    if(ball.x + ball.r > c.width || ball.x - ball.r < 0){ ball.vx *= -1; }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ------------------ Final dodging YES button (GSAP) ------------------ */
+(function(){
+  const yes = document.getElementById('yesBtn');
+  const no = document.getElementById('noBtn');
+  const finalMsg = document.getElementById('finalMsg');
+  let tries = 0, dancing = false;
+
+  function moveRandom(el){
+    const p = el.parentElement.getBoundingClientRect();
+    const maxX = Math.max(0, p.width - el.offsetWidth - 6);
+    const maxY = Math.max(0, p.height - el.offsetHeight - 6);
+    const x = (Math.random()*maxX) - maxX/2;
+    const y = (Math.random()*maxY) - maxY/2;
+    gsap.to(el, {x:x, y:y, duration:0.16, ease:'power2.out'});
+  }
+
+  yes.addEventListener('mouseenter', ()=>{
+    tries++;
+    if(tries < 8){
+      moveRandom(yes);
+      spawnEmote('🤣');
+    } else if(!dancing){
+      dancing = true;
+      finalMsg.style.opacity = 1;
+      finalMsg.innerText = '😂 shaprii! bff h tu meri, block nahi kar sakti 😭💖';
+      confetti(44);
+      danceYes();
+    }
+  });
+
+  yes.addEventListener('click', ()=>{
+    finalMsg.style.opacity = 1; finalMsg.innerText = '😂 shaprii! bff h tu meri, block nahi kar sakti 😭💖'; confetti(44);
+  });
+
+  no.addEventListener('click', ()=>{
+    finalMsg.style.opacity = 1; finalMsg.innerText = '🥹 main bhi kabhi nahi chhodne wala tujhe, bestie!'; confetti(60);
+  });
+
+  function danceYes(){
+    let t=0;
+    const id = setInterval(()=>{ moveRandom(yes); spawnEmote(['😂','🤣','😝'][Math.floor(Math.random()*3)]); t++; if(t>20) clearInterval(id); }, 110);
+  }
+
+  function confetti(n=40){
+    for(let i=0;i<n;i++){
+      setTimeout(()=>{
+        const e = document.createElement('div'); e.className='em'; e.style.left = (30+Math.random()*40)+'%'; e.style.top = (80+Math.random()*10)+'%'; e.style.fontSize = (14+Math.random()*34)+'px';
+        e.innerText = ['💖','✨','🌸','😂','💫','🎉'][Math.floor(Math.random()*6)];
+        document.getElementById('effects').appendChild(e);
+        e.animate([{transform:'translateY(0) rotate(0deg)', opacity:1},{transform:'translateY(-160vh) rotate(720deg)', opacity:0}], {duration:2200+Math.random()*1800, easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish = ()=> e.remove();
+      }, i*12);
+    }
+  }
+
+})();
+
+/* ensure initial reveals */
+setTimeout(()=>{ document.querySelectorAll('.reveal').forEach((el,i)=> setTimeout(()=> el.classList.add('show'), i*220)); }, 300);
+
+</script>
+</body>
+</html>
